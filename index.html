@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A vanilla JavaScript single-page application to render markdown with code highlighting.">
+    <meta name="author" content="Expert Web Developer">
+    <title>Markdown Viewer</title>
+
+    <!-- Google Fonts: Inter for a clean, modern look -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+    <!-- Highlight.js CSS theme - GitHub Dark -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+
+    <style>
+        /* Basic Reset & Box-Sizing */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Body & Typography */
+        body {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            color: #e0e0e0;
+            background-color: #282c34; /* Dark background */
+            display: flex;
+            justify-content: center;
+            align-items: flex-start; /* Align content to the top */
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Main Container */
+        .container {
+            background-color: #33373e; /* Slightly lighter dark for content area */
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+            max-width: 900px;
+            width: 100%;
+            margin-top: 20px; /* Space from top */
+            margin-bottom: 20px;
+            overflow-x: hidden; /* Prevent horizontal scroll from content */
+        }
+
+        h1 {
+            font-size: 2.5em;
+            color: #61dafb; /* Accent color for main title */
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        /* Markdown Output Styling */
+        #markdown-output {
+            font-size: 1.1em;
+            color: #d0d0d0;
+        }
+
+        #markdown-output h1, #markdown-output h2, #markdown-output h3,
+        #markdown-output h4, #markdown-output h5, #markdown-output h6 {
+            color: #61dafb; /* Accent for headings */
+            margin-top: 1.5em;
+            margin-bottom: 0.8em;
+            font-weight: 500;
+            line-height: 1.2;
+            border-bottom: 1px solid rgba(97, 218, 251, 0.2); /* Subtle border */
+            padding-bottom: 0.3em;
+        }
+
+        #markdown-output h1 { font-size: 2em; }
+        #markdown-output h2 { font-size: 1.7em; }
+        #markdown-output h3 { font-size: 1.4em; }
+        #markdown-output h4 { font-size: 1.2em; }
+        #markdown-output h5 { font-size: 1.1em; }
+        #markdown-output h6 { font-size: 1em; }
+
+        #markdown-output p {
+            margin-bottom: 1em;
+        }
+
+        #markdown-output ul, #markdown-output ol {
+            margin-left: 2em;
+            margin-bottom: 1em;
+            padding-left: 0;
+        }
+
+        #markdown-output li {
+            margin-bottom: 0.5em;
+        }
+
+        #markdown-output a {
+            color: #a0e0ff; /* Link color */
+            text-decoration: none;
+        }
+
+        #markdown-output a:hover {
+            text-decoration: underline;
+        }
+
+        #markdown-output blockquote {
+            border-left: 4px solid #61dafb;
+            padding-left: 15px;
+            color: #b0b0b0;
+            margin: 1em 0;
+            font-style: italic;
+        }
+
+        /* Code Block Styling */
+        #markdown-output pre {
+            background-color: #2d2d2d; /* Darker background for code */
+            padding: 1em;
+            border-radius: 5px;
+            overflow-x: auto; /* Enable horizontal scrolling for long lines */
+            margin-bottom: 1em;
+        }
+
+        #markdown-output code {
+            font-family: 'Fira Code', 'Cascadia Code', 'Consolas', 'Monaco', monospace;
+            font-size: 0.9em;
+            color: #f8f8f2; /* Default code color */
+        }
+
+        /* Inline code */
+        #markdown-output p code, #markdown-output li code {
+            background-color: rgba(97, 218, 251, 0.1);
+            color: #a0e0ff;
+            padding: 0.2em 0.4em;
+            border-radius: 3px;
+        }
+
+        /* Table Styling (if any) */
+        #markdown-output table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1em;
+        }
+        #markdown-output th, #markdown-output td {
+            border: 1px solid #555;
+            padding: 8px;
+            text-align: left;
+        }
+        #markdown-output th {
+            background-color: #444;
+            color: #61dafb;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                margin-top: 10px;
+                margin-bottom: 10px;
+            }
+            h1 {
+                font-size: 2em;
+            }
+            #markdown-output {
+                font-size: 1em;
+            }
+            #markdown-output h1 { font-size: 1.8em; }
+            #markdown-output h2 { font-size: 1.5em; }
+            #markdown-output h3 { font-size: 1.3em; }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            .container {
+                padding: 15px;
+            }
+            h1 {
+                font-size: 1.8em;
+            }
+            #markdown-output ul, #markdown-output ol {
+                margin-left: 1.5em;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Markdown Document Viewer</h1>
+        <div id="markdown-output">
+            <!-- Markdown content will be rendered here by JavaScript -->
+            Loading markdown...
+        </div>
+    </div>
+
+    <!-- CDN for Marked.js (Markdown parser) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.1/marked.min.js"></script>
+    <!-- CDN for Highlight.js (Code highlighting) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <!-- Optional: Load specific language support for highlight.js if needed, e.g., Python -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+
+    <script>
+        // Self-executing anonymous function to encapsulate code and avoid global pollution
+        (function() {
+            // Data URI for input.md provided in the requirements
+            const inputMdDataUri = "data:text/markdown;base64,IyBTYW1wbGUgRG9jdW1lbnQKVGhpcyBpcyBhICoqc2FtcGxlKiogbWFya2Rvd24gZG9jdW1lbnQgd2l0aDoKLSBMaXN0cwotIENvZGUgYmxvY2tzCgpgYGBweXRob24KZGVmIGhlbGxvKCk6CiAgICBwcmludCgiSGVsbG8sIFdvcmxkISIpCmBgYAo=";
+            let markdownContent = '';
+
+            /**
+             * Decodes a base64 data URI string into plain text.
+             * @param {string} dataUri The data URI string.
+             * @returns {string} The decoded text content.
+             * @throws {Error} If the data URI is invalid or decoding fails.
+             */
+            function decodeDataUri(dataUri) {
+                if (!dataUri || typeof dataUri !== 'string' || !dataUri.includes(',')) {
+                    throw new Error("Invalid data URI format.");
+                }
+                const parts = dataUri.split(',');
+                const base64Content = parts[1];
+                if (!base64Content) {
+                    throw new Error("No base64 content found in data URI.");
+                }
+                return atob(base64Content);
+            }
+
+            // Attempt to decode the markdown content from the data URI
+            try {
+                markdownContent = decodeDataUri(inputMdDataUri);
+            } catch (e) {
+                console.error("Error decoding markdown data URI:", e);
+                // Provide a fallback error message for the user
+                markdownContent = `
+# Error Loading Markdown
+---
+<p style="color: red;">Failed to load markdown content from embedded data. Please check the console for details.</p>
+<pre><code>${e.message}</code></pre>
+`;
+            }
+
+            // Wait for the DOM to be fully loaded before manipulating it
+            document.addEventListener('DOMContentLoaded', () => {
+                const outputDiv = document.getElementById('markdown-output');
+
+                // Check if the target output element exists
+                if (!outputDiv) {
+                    console.error("Target element '#markdown-output' not found. Cannot render markdown.");
+                    // Display an error directly in the body if the target div is missing
+                    document.body.innerHTML = `
+                        <div class="container" style="text-align: center; color: red;">
+                            <h1>Application Error</h1>
+                            <p>The required HTML element for markdown output (<code>#markdown-output</code>) was not found.</p>
+                            <p>Please ensure the HTML structure is correct.</p>
+                        </div>
+                    `;
+                    return; // Stop execution if we can't find the output div
+                }
+
+                // Check if marked.js and highlight.js are loaded
+                if (typeof marked === 'undefined') {
+                    const errorMessage = "Marked.js library not loaded. Please check the CDN link.";
+                    console.error(errorMessage);
+                    outputDiv.innerHTML = `<p style="color: red;">Error: ${errorMessage}</p>`;
+                    return;
+                }
+                if (typeof hljs === 'undefined') {
+                    const errorMessage = "Highlight.js library not loaded. Please check the CDN link.";
+                    console.error(errorMessage);
+                    outputDiv.innerHTML = `<p style="color: red;">Error: ${errorMessage}</p>`;
+                    return;
+                }
+
+                try {
+                    // Configure marked to use highlight.js for code blocks
+                    // This ensures that when marked processes a code block, highlight.js is used to format it.
+                    marked.setOptions({
+                        highlight: function(code, lang) {
+                            try {
+                                // Attempt to highlight the code with the specified language
+                                const language = hljs.getLanguage(lang) ? lang : 'plaintext';
+                                return hljs.highlight(code, { language }).value;
+                            } catch (error) {
+                                // Fallback if highlight.js encounters an error for a specific block
+                                console.warn(`Highlight.js failed for language "${lang || 'unknown'}":`, error);
+                                return code; // Return original code if highlighting fails
+                            }
+                        },
+                        langPrefix: 'hljs language-', // Prefix for language classes used by highlight.js CSS
+                        gfm: true, // Enable GitHub Flavored Markdown (tables, task lists, etc.)
+                        breaks: true // Convert newlines to <br> tags
+                    });
+
+                    // Convert markdown to HTML
+                    const htmlContent = marked.parse(markdownContent);
+
+                    // Insert the generated HTML into the output div
+                    outputDiv.innerHTML = htmlContent;
+
+                    // After the content is in the DOM, tell highlight.js to find and highlight all code blocks.
+                    // This is technically redundant if marked.setOptions.highlight correctly processed all blocks,
+                    // but it acts as a robust fallback to ensure all `pre code` blocks are highlighted.
+                    hljs.highlightAll();
+
+                } catch (e) {
+                    console.error("Error converting markdown to HTML or applying highlighting:", e);
+                    // Display a user-friendly error message in the output div
+                    outputDiv.innerHTML = `
+                        <p style="color: red;">An unexpected error occurred while rendering the markdown:</p>
+                        <pre style="color: red;"><code>${e.message}</code></pre>
+                        <p>Please check the browser's developer console for more details.</p>
+                    `;
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
